@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · SIGAP PBD SMP</title>
+<meta name="theme-color" content="#16325c">
+<link rel="stylesheet" href="style.css?v=1.1">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.kotak{max-width:400px;margin:40px auto}
+.tbl-wrap{overflow-x:auto}
+table.akun{width:100%;border-collapse:collapse;font-size:14px}
+table.akun th,table.akun td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.akun th{background:#eef2f7;font-weight:700;white-space:nowrap}
+table.akun tr.mati td{color:#98a2b3}
+.aksi{display:flex;gap:4px;flex-wrap:wrap}
+.sandi-baru{font-family:Consolas,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:2px;background:#f0faf4;border:2px dashed #1a7f4b;border-radius:10px;padding:10px 14px;display:inline-block;margin:6px 0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.grid4 input,.grid4 select{width:100%;box-sizing:border-box}
+.grid4 .field{margin:0}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ringkas{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 12px}
+.ringkas b{font-size:20px;color:var(--navy)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">SP</div><div><div class="brand-name">SIGAP PBD SMP · Admin</div><div class="brand-sub">Pengelolaan akun login</div></div></div>
+    <div class="top-actions" id="topAksi"></div>
+  </div>
+</header>
+<main class="wrap" id="isi"><p>Memuat…</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js?v=1.1"></script>
+<script src="sekolah.js?v=1.1"></script>
+<script>
+(function () {
+  const API = window.SIGAP_LOGIN_API, KUNCI = 'sigap-pbd-smp-admin';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); };
+  let token = ''; try { token = sessionStorage.getItem(KUNCI) || ''; } catch (e) {}
+  let akun = [], log = [], tab = 'akun', cari = '', sandiInfo = null;
+  const SK = window.SD_KOTA || {};
+  const URL_APP = location.href.replace(/admin\.html.*$/, '');
+
+  async function api(aksi, q) {
+    document.body.classList.add('sibuk');
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ aksi, token }, q)) });
+      const o = await r.json(); if (!o.ok) throw new Error(o.pesan || 'Server menolak permintaan.'); return o;
+    } finally { document.body.classList.remove('sibuk'); }
+  }
+  const keluar = () => { token = ''; try { sessionStorage.removeItem(KUNCI); } catch (e) {} mulai(); };
+  const simpanToken = t => { token = t; try { sessionStorage.setItem(KUNCI, t); } catch (e) {} };
+
+  function formMasuk(pertama) {
+    $('#topAksi').innerHTML = '';
+    $('#isi').innerHTML = `<div class="card kotak"><h2 style="margin-top:0">${pertama ? 'Pasang akun admin' : 'Masuk admin'}</h2>
+      ${pertama ? '<p class="small">Server belum punya admin. Isi NIP dan kata sandi Anda (minimal 8 karakter). Langkah ini hanya sekali; setelahnya hanya NIP ini yang bisa masuk sebagai admin.</p>' : ''}
+      <form id="fm"><div class="field"><label for="aNip">NIP admin</label><input id="aNip" autocomplete="username" required></div>
+      <div class="field"><label for="aSandi">Kata sandi</label><input id="aSandi" type="password" autocomplete="${pertama ? 'new-password' : 'current-password'}" required></div>
+      ${pertama ? '<div class="field"><label for="aSandi2">Ulangi kata sandi</label><input id="aSandi2" type="password" autocomplete="new-password" required></div>' : ''}
+      <button class="btn primary" style="width:100%">${pertama ? 'Pasang admin' : 'Masuk'}</button></form></div>`;
+    $('#fm').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        if (pertama && $('#aSandi').value !== $('#aSandi2').value) throw new Error('Ulangan kata sandi tidak sama.');
+        const o = await api(pertama ? 'aSiapkan' : 'aMasuk', { nip: $('#aNip').value.trim(), sandi: $('#aSandi').value });
+        simpanToken(o.token); await muat();
+      } catch (err) { toast(err.message); }
+    });
+  }
+
+  async function muat() {
+    try { const [a, l] = await Promise.all([api('aDaftar'), api('aLog')]); akun = a.akun; log = l.log; render(); }
+    catch (err) { toast(err.message); keluar(); }
+  }
+
+  function render() {
+    $('#topAksi').innerHTML = '<button class="btn ghost" id="bSandiAdmin" type="button">Ganti kata sandi admin</button><button class="btn ghost" id="bKeluar" type="button">Keluar</button>';
+    const aktif = akun.filter(a => a.aktif).length, pernah = akun.filter(a => a.jumlahMasuk > 0).length;
+    const sekolah = new Set(akun.map(a => a.npsn).filter(Boolean)).size;
+    let h = `<div class="tabs"><button data-tab="akun" class="${tab === 'akun' ? 'on' : ''}">Akun pengguna</button><button data-tab="log" class="${tab === 'log' ? 'on' : ''}">Riwayat masuk</button></div>`;
+    if (sandiInfo) h += `<div class="card" style="border-color:#1a7f4b"><h3 style="margin-top:0">Kata sandi untuk ${esc(sandiInfo.nama)}</h3><div class="sandi-baru">${esc(sandiInfo.sandi)}</div>
+      <p class="small">Kata sandi ini hanya tampil sekali. Kirim ke pengguna, lalu tutup kotak ini.</p>
+      <div class="row-actions"><button class="btn primary sm" id="bSalinWA" type="button">Salin pesan untuk WA</button><button class="btn sm" id="bTutupSandi" type="button">Tutup</button></div></div>`;
+    if (tab === 'akun') {
+      h += `<div class="ringkas"><span><b>${akun.length}</b> akun</span><span><b>${aktif}</b> aktif</span><span><b>${sekolah}</b> sekolah</span><span><b>${pernah}</b> pernah masuk</span></div>
+      <div class="card"><h3 style="margin-top:0">Tambah akun</h3><form id="fTambah" class="grid4">
+        <div class="field"><label for="tNip">NIP (dipakai untuk masuk)</label><input id="tNip" required inputmode="numeric"></div>
+        <div class="field"><label for="tNama">Nama lengkap</label><input id="tNama" required></div>
+        <div class="field"><label for="tPeran">Peran</label><select id="tPeran"><option>Kepala sekolah</option><option>Bendahara</option><option>Operator</option><option>Lainnya</option></select></div>
+        <div class="field"><label for="tNpsn">NPSN sekolah</label><input id="tNpsn" inputmode="numeric" maxlength="8"><div class="hint" id="tSekolah"></div></div>
+        <div><button class="btn primary" type="submit">Tambah dan buat kata sandi</button></div></form></div>
+      <div class="card"><div class="field" style="max-width:340px"><label for="cari">Cari nama, NIP, atau sekolah</label><input id="cari" value="${esc(cari)}"></div>
+      <div class="tbl-wrap"><table class="akun"><thead><tr><th>NIP</th><th>Nama</th><th>Peran</th><th>Sekolah</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead><tbody>`;
+      const q = cari.toLowerCase();
+      const list = akun.filter(a => !q || [a.nip, a.nama, a.sekolah, a.npsn].join(' ').toLowerCase().includes(q))
+        .sort((x, y) => (x.sekolah || '~').localeCompare(y.sekolah || '~', 'id', { numeric: true }) || x.nama.localeCompare(y.nama, 'id'));
+      h += list.map(a => `<tr class="${a.aktif ? '' : 'mati'}"><td>${esc(a.nip)}</td><td>${esc(a.nama)}${a.aktif ? '' : ' <span class="small">(nonaktif)</span>'}</td><td>${esc(a.peran)}</td><td>${esc(a.sekolah || '-')}<br><span class="small">${esc(a.npsn)}</span></td>
+        <td>${a.terakhirMasuk ? esc(a.terakhirMasuk) + `<br><span class="small">${a.jumlahMasuk}× masuk</span>` : '<span class="small">belum pernah</span>'}</td>
+        <td><div class="aksi"><button class="btn sm" data-reset="${esc(a.nip)}">Reset sandi</button><button class="btn sm" data-aktif="${esc(a.nip)}" data-on="${a.aktif ? 0 : 1}">${a.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button><button class="btn sm danger" data-hapus="${esc(a.nip)}">Hapus</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="small">Belum ada akun.</td></tr>';
+      h += '</tbody></table></div></div>';
+    } else {
+      h += `<div class="card"><p class="small">200 kejadian terakhir. Percobaan gagal berulang pada NIP yang sama patut diperhatikan.</p><div class="tbl-wrap"><table class="akun"><thead><tr><th>Waktu</th><th>NIP</th><th>Aksi</th><th>Hasil</th><th>Keterangan</th></tr></thead><tbody>`
+        + (log.map(l => `<tr><td>${esc(l.waktu)}</td><td>${esc(l.nip)}</td><td>${esc(l.aksi)}</td><td>${l.hasil === 'gagal' ? '<b style="color:#b42318">gagal</b>' : esc(l.hasil)}</td><td>${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="5" class="small">Belum ada riwayat.</td></tr>')
+        + '</tbody></table></div></div>';
+    }
+    $('#isi').innerHTML = h;
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'cari') { cari = e.target.value; const pos = e.target.selectionStart; render(); const c = $('#cari'); c.focus(); c.setSelectionRange(pos, pos); }
+    if (e.target.id === 'tNpsn') { const r = SK[e.target.value.trim()]; $('#tSekolah').textContent = r ? r[0] : (e.target.value.trim().length === 8 ? 'NPSN tidak ada di daftar SMP Kudus' : ''); }
+  });
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'fTambah') return; e.preventDefault();
+    const npsn = $('#tNpsn').value.trim(), nama = $('#tNama').value.trim();
+    try {
+      const o = await api('aTambah', { nip: $('#tNip').value.trim(), nama, peran: $('#tPeran').value, npsn, sekolah: (SK[npsn] || [''])[0] });
+      sandiInfo = { nama, nip: $('#tNip').value.trim(), sandi: o.sandi }; await muat(); toast('Akun ditambahkan.');
+    } catch (err) { toast(err.message); }
+  });
+  document.addEventListener('click', async e => {
+    const t = e.target;
+    if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
+    if (t.id === 'bKeluar') return keluar();
+    if (t.id === 'bTutupSandi') { sandiInfo = null; render(); return; }
+    if (t.id === 'bSalinWA' && sandiInfo) {
+      const m = `Yth. ${sandiInfo.nama},\nberikut akun SIGAP PBD SMP Anda:\nAlamat: ${URL_APP}\nNIP: ${sandiInfo.nip}\nKata sandi: ${sandiInfo.sandi}\n\nMohon tidak membagikan akun ini kepada orang lain. Terima kasih.`;
+      try { await navigator.clipboard.writeText(m); toast('Pesan tersalin. Tempel di WhatsApp.'); } catch (x) { prompt('Salin pesan ini:', m); }
+      return;
+    }
+    if (t.id === 'bSandiAdmin') {
+      const lama = prompt('Kata sandi admin saat ini:'); if (!lama) return;
+      const baru = prompt('Kata sandi admin baru (minimal 8 karakter):'); if (!baru) return;
+      try { await api('aGantiSandi', { sandiLama: lama, sandiBaru: baru }); toast('Kata sandi admin diganti.'); } catch (err) { toast(err.message); }
+      return;
+    }
+    const a = akun.find(x => x.nip === (t.dataset.reset || t.dataset.aktif || t.dataset.hapus));
+    if (!a) return;
+    try {
+      if (t.dataset.reset) { if (!confirm(`Buat kata sandi baru untuk ${a.nama}? Kata sandi lama tidak berlaku lagi.`)) return; const o = await api('aReset', { nip: a.nip }); sandiInfo = { nama: a.nama, nip: a.nip, sandi: o.sandi }; await muat(); }
+      else if (t.dataset.aktif) { const on = t.dataset.on === '1'; if (!on && !confirm(`Nonaktifkan akun ${a.nama}? Pengguna ini tidak bisa masuk sampai diaktifkan lagi.`)) return; await api('aAktif', { nip: a.nip, aktif: on }); await muat(); toast(on ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.'); }
+      else if (t.dataset.hapus) { if (!confirm(`Hapus akun ${a.nama} (${a.nip})? Tindakan ini tidak bisa dibatalkan.`)) return; await api('aHapus', { nip: a.nip }); await muat(); toast('Akun dihapus.'); }
+    } catch (err) { toast(err.message); }
+  });
+
+  async function mulai() {
+    if (!API) { $('#isi').innerHTML = '<div class="card kotak"><h2 style="margin-top:0">Server login belum dipasang</h2><p>Isi <code>SIGAP_LOGIN_API</code> di config.js dengan alamat Web app Google Apps Script.</p></div>'; return; }
+    if (token) return muat();
+    try { const o = await api('aStatus'); formMasuk(!o.adaAdmin); } catch (err) { $('#isi').innerHTML = `<div class="card kotak"><p>Tidak dapat terhubung ke server: ${esc(err.message)}</p></div>`; }
+  }
+  mulai();
+})();
+</script>
+</body>
+</html>

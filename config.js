@@ -13,3 +13,6 @@ window.muatLib = (function () {
   };
 })();
 if (!window.SIGAP_RINGAN) window.addEventListener('load', () => setTimeout(() => window.muatLib().catch(() => {}), 800));
+
+/* Server login SIGAP PBD SMP (Google Apps Script). Kosong = tanpa login. */
+window.SIGAP_LOGIN_API = '';
