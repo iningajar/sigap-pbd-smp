@@ -15,4 +15,4 @@ window.muatLib = (function () {
 if (!window.SIGAP_RINGAN) window.addEventListener('load', () => setTimeout(() => window.muatLib().catch(() => {}), 800));
 
 /* Server login SIGAP PBD SMP (Google Apps Script). Kosong = tanpa login. */
-window.SIGAP_LOGIN_API = '';
+window.SIGAP_LOGIN_API = 'https://script.google.com/macros/s/AKfycbycdr_WFu-uQhq7MiiPlbvjHg1whZThYvM8s0YQnJm5eTj2CeaS9ZWH1QBmME3tIunH0Q/exec';
