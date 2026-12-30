@@ -420,7 +420,7 @@ async function laporan(S, lampiranSaja) {
         const out = [cp('LAPORAN', { size: 32, bold: true, before: 400 }), cp('PERENCANAAN BERBASIS DATA (PBD)', { size: 32, bold: true }), cp('DAN RANCANGAN ARKAS', { size: 32, bold: true }), cp(`TAHUN ANGGARAN ${I.tahun}`, { size: 32, bold: true, after: 200 }), cp(`Berdasarkan Rapor Pendidikan Tahun ${R.tahun}`, { size: 24, it: true, after: G })];
         if (I.logo) out.push(new Paragraph({ alignment: C, children: [await img(I.logo, 170, 220)], spacing: { after: G } }));
         out.push(cp('Disusun oleh:', { size: 24, after: 120 }), cp(nama.toUpperCase(), { size: 28, bold: true }), cp(I.npsn ? `NPSN ${I.npsn}` : ' ', { size: 24, after: G }));
-        out.push(cp(nama.toUpperCase(), { size: 28, bold: true }), cp('DINAS PENDIDIKAN, KEPEMUDAAN DAN OLAHRAGA', { size: 28, bold: true }), cp(`KECAMATAN ${(I.kecamatan || 'Kota').toUpperCase()}, KABUPATEN ${(I.tempat || 'Kudus').toUpperCase()}`, { size: 28, bold: true }), cp(String(th), { size: 28, bold: true }));
+        out.push(cp(nama.toUpperCase(), { size: 28, bold: true }), cp('DINAS PENDIDIKAN, KEPEMUDAAN DAN OLAHRAGA', { size: 28, bold: true }), cp(`KABUPATEN ${(I.tempat || 'Kudus').toUpperCase()}`, { size: 28, bold: true }), cp(String(th), { size: 28, bold: true }));
         return out;
       }
       case 'title': return [new Paragraph({ alignment: C, children: [run(blk.text, { size: blk.size, bold: !blk.plain })], spacing: { after: blk.after || 0 } })];
@@ -496,7 +496,7 @@ function pratinjau(S, lampiranSaja) {
   const blk = b => {
     switch (b.t) {
       case 'cover': { const th = (I.tanggal ? new Date(I.tanggal + 'T00:00:00') : new Date()).getFullYear();
-        return `<div class="pv-cover"><div class="t1">LAPORAN<br>PERENCANAAN BERBASIS DATA (PBD)<br>DAN RANCANGAN ARKAS<br>TAHUN ANGGARAN ${e(I.tahun)}</div><div class="t2">Berdasarkan Rapor Pendidikan Tahun ${e(R.tahun)}</div>${I.logo ? `<img src="${I.logo}" alt="Logo sekolah">` : '<div class="nologo"></div>'}<div>Disusun oleh:</div><div class="t3">${e(md.nama.toUpperCase())}</div><div>${I.npsn ? 'NPSN ' + e(I.npsn) : ''}</div><div class="t4">${e(md.nama.toUpperCase())}<br>DINAS PENDIDIKAN, KEPEMUDAAN DAN OLAHRAGA<br>KECAMATAN ${e((I.kecamatan || 'Kota').toUpperCase())}, KABUPATEN ${e((I.tempat || 'Kudus').toUpperCase())}<br>${th}</div></div>`; }
+        return `<div class="pv-cover"><div class="t1">LAPORAN<br>PERENCANAAN BERBASIS DATA (PBD)<br>DAN RANCANGAN ARKAS<br>TAHUN ANGGARAN ${e(I.tahun)}</div><div class="t2">Berdasarkan Rapor Pendidikan Tahun ${e(R.tahun)}</div>${I.logo ? `<img src="${I.logo}" alt="Logo sekolah">` : '<div class="nologo"></div>'}<div>Disusun oleh:</div><div class="t3">${e(md.nama.toUpperCase())}</div><div>${I.npsn ? 'NPSN ' + e(I.npsn) : ''}</div><div class="t4">${e(md.nama.toUpperCase())}<br>DINAS PENDIDIKAN, KEPEMUDAAN DAN OLAHRAGA<br>KABUPATEN ${e((I.tempat || 'Kudus').toUpperCase())}<br>${th}</div></div>`; }
       case 'title': return `<div class="pv-title" style="font-size:${b.size / 2 + 2}px;${b.plain ? 'font-weight:400;color:#555;margin-bottom:14px' : ''}">${e(b.text)}</div>`;
       case 'hc': case 'h1': { const id = 'pv' + hid++; toc.push([id, b.text]); return `<h2 class="pv-h1" id="${id}">${e(b.text).replace(/^(BAB [IVX]+) /, '$1<br>')}</h2>`; }
       case 'h2': return `<h3 class="pv-h2">${e(b.text)}</h3>`;

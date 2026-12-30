@@ -381,14 +381,13 @@ function rIdentitas() {
   <p class="lead">Isi data sekolah dan pagu BOSP. Pagu dipakai untuk menghitung rambu buku, sarpras, dan honor.</p>
   <div class="notice">Baru pertama kali memakai SIGAP PBD? <a href="panduan/Panduan-SIGAP-PBD-SMP.docx" download="Panduan SIGAP PBD SMP.docx"><b>Unduh Panduan untuk Sekolah</b></a> (Word, 1 halaman).</div>
   <div class="card"><div class="grid">
-    ${field('NPSN', 'identitas.npsn', I.npsn, { mode: 'numeric', hint: 'Isi lebih dulu. Nama, status, dan kecamatan terisi otomatis sesuai Dapodik.' })}
+    ${field('NPSN', 'identitas.npsn', I.npsn, { mode: 'numeric', hint: 'Isi lebih dulu. Nama dan status sekolah terisi otomatis sesuai Dapodik.' })}
     ${field('Nama sekolah', 'identitas.nama', I.nama, { ph: 'Terisi otomatis dari NPSN', hint: (window.SD_KOTA || {})[I.npsn] ? 'Nama resmi Dapodik' : '' })}
     ${pembinaTeks(I.npsn) ? `<div class="field"><label for="f_pembina">Pengawas pembina</label><input id="f_pembina" type="text" readonly tabindex="-1" value="${esc(pembinaTeks(I.npsn))}"><div class="hint">Sesuai pembagian sekolah binaan.</div></div>` : `${field('Nama pengawas pembina', 'identitas.pengawas', I.pengawas, { ph: 'Nama lengkap dan gelar' })}${field('NIP pengawas', 'identitas.nipPengawas', I.nipPengawas)}`}
     ${field('Status sekolah', 'identitas.status', I.status, { select: [['negeri', 'Negeri (honor maks. 20%)'], ['swasta', 'Swasta (honor maks. 40%)']] })}
     ${field('Tahun anggaran ARKAS', 'identitas.tahun', I.tahun, { mode: 'numeric' })}
     ${field('Jumlah murid', 'identitas.murid', I.murid, { mode: 'numeric' })}
     ${field('Jumlah rombel', 'identitas.rombel', I.rombel, { mode: 'numeric' })}
-    ${field('Kecamatan', 'identitas.kecamatan', I.kecamatan || '', { hint: 'Ditulis di halaman sampul laporan.' })}
     ${field('Pagu BOSP Reguler setahun (Rp)', 'identitas.pagu', I.pagu, { mode: 'numeric', ph: 'contoh: 150000000', hint: 'Lihat pagu di ARKAS. Jika belum ada, isi perkiraan.' })}
   </div>
   <div class="field" style="margin-top:12px"><label>Logo sekolah untuk halaman sampul (opsional)</label><input type="file" accept="image/png,image/jpeg" data-ttd="logo">${I.logo ? `<img class="sigimg" src="${I.logo}" alt="Logo sekolah"><button class="btn sm danger" data-hapusttd="logo" type="button">Hapus</button>` : ''}<div class="hint">PNG/JPG maks. 1,5 MB. Jika tidak diunggah, sampul tetap tersusun tanpa logo.</div></div></div>
