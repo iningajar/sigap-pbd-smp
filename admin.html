@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · SIGAP PBD SMP</title>
 <meta name="theme-color" content="#16325c">
-<link rel="stylesheet" href="style.css?v=1.1.1">
+<link rel="stylesheet" href="style.css?v=1.2">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:16px}
 .kotak{max-width:400px;margin:40px auto}
@@ -36,8 +36,8 @@ table.akun tr.mati td{color:#98a2b3}
 </header>
 <main class="wrap" id="isi"><p>Memuat…</p></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=1.1.1"></script>
-<script src="sekolah.js?v=1.1.1"></script>
+<script src="config.js?v=1.2"></script>
+<script src="sekolah.js?v=1.2"></script>
 <script>
 (function () {
   const API = window.SIGAP_LOGIN_API, KUNCI = 'sigap-pbd-smp-admin';
@@ -95,7 +95,7 @@ table.akun tr.mati td{color:#98a2b3}
       <div class="card"><h3 style="margin-top:0">Tambah akun</h3><form id="fTambah" class="grid4">
         <div class="field"><label for="tNip">NIP (dipakai untuk masuk)</label><input id="tNip" required inputmode="numeric"></div>
         <div class="field"><label for="tNama">Nama lengkap</label><input id="tNama" required></div>
-        <div class="field"><label for="tPeran">Peran</label><select id="tPeran"><option>Kepala sekolah</option><option>Bendahara</option><option>Operator</option><option>Lainnya</option></select></div>
+        <div class="field"><label for="tPeran">Peran</label><select id="tPeran"><option>Kepala sekolah</option><option>Bendahara</option><option>Operator</option><option>Demo</option><option>Lainnya</option></select></div>
         <div class="field"><label for="tNpsn">NPSN sekolah</label><input id="tNpsn" inputmode="numeric" maxlength="8"><div class="hint" id="tSekolah"></div></div>
         <div><button class="btn primary" type="submit">Tambah dan buat kata sandi</button></div></form></div>
       <div class="card"><div class="field" style="max-width:340px"><label for="cari">Cari nama, NIP, atau sekolah</label><input id="cari" value="${esc(cari)}"></div>

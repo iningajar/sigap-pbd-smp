@@ -30,15 +30,33 @@
 #gerbang.buka{display:flex}#gerbang .gb-kotak{background:#fff;border:1px solid var(--line,#d8dee8);border-radius:14px;padding:24px;width:100%;max-width:380px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 #gerbang .brand-mark{background:var(--navy,#16325c);color:#fff}#gerbang .brand-name{color:var(--navy,#16325c)}#gerbang .brand-sub{color:var(--muted,#5b6575);opacity:1}
 #gerbang .field{margin-bottom:10px}#gerbang input{width:100%}
+.demo-pita{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#b54708;color:#fff;text-align:center;font-size:13px;padding:6px 10px}
+html.mode-demo #dlLaporan,html.mode-demo #dlRapor{opacity:.55;cursor:not-allowed}
+@media print{html.mode-demo body *{display:none!important}html.mode-demo body::after{content:"Akun demo tidak dapat mencetak laporan.";display:block;padding:40px;font:16px sans-serif}}
 .akun-info{font-size:12.5px;opacity:.9;display:flex;gap:8px;align-items:center}.akun-info a{color:#fff;text-decoration:underline;cursor:pointer}`;
   document.head.appendChild(css);
   document.body.appendChild(gerbang);
 
+  const isDemo = akun => /^demo$/i.test(String((akun && akun.peran) || '').trim());
+  function terapkanPeran(akun) {
+    const demo = isDemo(akun); document.documentElement.classList.toggle('mode-demo', demo);
+    let pita = document.getElementById('demoPita');
+    if (demo && !pita) { pita = document.createElement('div'); pita.id = 'demoPita'; pita.className = 'demo-pita'; pita.textContent = 'Akun demo: semua langkah dan pratinjau dapat dicoba, tetapi laporan dan Rapor terisi tidak dapat diunduh.'; document.body.appendChild(pita); }
+    if (!demo && pita) pita.remove();
+  }
+  window.addEventListener('click', e => {
+    if (!document.documentElement.classList.contains('mode-demo')) return;
+    const t = e.target.closest && e.target.closest('#dlLaporan, #dlRapor');
+    if (!t) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    alert('Ini akun demo. Unduhan Laporan PBD dan Rapor terisi tidak tersedia.\nHubungi admin SIGAP PBD SMP untuk mendapatkan akun sekolah.');
+  }, true);
   function tampilInfo(akun) {
+    terapkanPeran(akun);
     let el = document.getElementById('akunInfo');
     const wadah = document.querySelector('.top-actions');
     if (!el && wadah) { el = document.createElement('span'); el.id = 'akunInfo'; el.className = 'akun-info'; wadah.prepend(el); }
-    if (el) el.innerHTML = `<span>${esc(akun.nama)}</span><a id="btnKeluar" role="button" tabindex="0">Keluar</a>`;
+    if (el) el.innerHTML = `<span>${esc(akun.nama)}${isDemo(akun) ? ' (demo)' : ''}</span><a id="btnKeluar" role="button" tabindex="0">Keluar</a>`;
   }
   function isiNpsn(akun) {
     const S = window.SIGAP && window.SIGAP.S; if (!S || !akun.npsn || S.identitas.npsn) return;
@@ -47,7 +65,7 @@
   }
   function tutup(akun) { gerbang.classList.remove('buka'); document.documentElement.style.overflow = ''; tampilInfo(akun); setTimeout(() => isiNpsn(akun), 300); }
   function buka(pesan) {
-    simpan(null); const el = document.getElementById('akunInfo'); if (el) el.remove();
+    simpan(null); const el = document.getElementById('akunInfo'); if (el) el.remove(); terapkanPeran(null);
     gerbang.classList.add('buka'); document.documentElement.style.overflow = 'hidden';
     document.getElementById('gbPesan').textContent = pesan || '';
     setTimeout(() => document.getElementById('gbNip').focus(), 50);
